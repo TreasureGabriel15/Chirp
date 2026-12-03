@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 242 245 241;
+  --surface: 255 255 255;
+  --raised: 232 237 231;
+  --ink: 27 36 58;
+  --muted: 93 104 124;
+  --line: 214 221 213;
+  --brand: 224 162 27;
+  --brand-ink: 33 24 4;
+  --leaf: 47 111 85;
+  --alert: 176 58 46;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 15 21 36;
+    --surface: 24 32 52;
+    --raised: 33 43 68;
+    --ink: 236 240 234;
+    --muted: 150 160 178;
+    --line: 45 56 82;
+    --brand: 240 180 50;
+    --brand-ink: 28 20 4;
+    --leaf: 94 190 150;
+    --alert: 240 120 105;
+  }
+}
+
+html, body { height: 100%; }
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "kern", "liga";
+}
+:focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; }
+.igbo { font-family: var(--font-body), system-ui, sans-serif; letter-spacing: 0.005em; }
+
+/* Uli-inspired line pattern, used once: the login panel */
+.uli-bg {
+  background-color: rgb(var(--ink));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23E0A21B' stroke-opacity='.35' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 60c0-22 18-40 40-40s40 18 40 40-18 40-40 40'/%3E%3Cpath d='M30 60c0-11 9-20 20-20s20 9 20 20-9 20-20 20'/%3E%3Ccircle cx='50' cy='60' r='3' fill='%23E0A21B' fill-opacity='.5'/%3E%3Cpath d='M100 10c8 4 14 10 18 18M100 110c8-4 14-10 18-18'/%3E%3C/svg%3E");
+}
+
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.7); opacity: 0; } }
+.pulse-ring { animation: pulse-ring 1.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pulse-ring { animation: none; } * { scroll-behavior: auto !important; } }
