@@ -28,5 +28,13 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/chat";
     return NextResponse.redirect(url);
   }
+  if (user && !isPublic && path !== "/welcome") {
+    const { data: profile } = await supabase.from("users_profile").select("onboarded").eq("id", user.id).maybeSingle();
+    if (!profile?.onboarded) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/welcome";
+      return NextResponse.redirect(url);
+    }
+  }
   return response;
 }

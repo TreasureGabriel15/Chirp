@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Flame, Mic, Percent } from "lucide-react";
+import Link from "next/link";
+import { Flame, Mic, Percent, Settings as Cog } from "lucide-react";
 import AudioControls from "@/components/AudioControls";
 import { useSettings } from "@/components/SettingsProvider";
 import { createClient } from "@/lib/supabase/client";
@@ -53,7 +54,10 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
-      <h1 className="font-display text-2xl font-bold">Profile</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold">Profile</h1>
+        <Link href="/settings" className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted hover:text-ink"><Cog size={15} /> Settings</Link>
+      </div>
       <p className="mt-1 text-sm text-muted">Tracked automatically from your chats. Nothing to log.</p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">

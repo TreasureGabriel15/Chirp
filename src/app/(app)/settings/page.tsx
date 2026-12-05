@@ -29,6 +29,10 @@ export default function SettingsPage() {
       <h1 className="font-display text-2xl font-bold">Settings</h1>
       <p className="mt-1 text-sm text-muted">Changes save automatically.</p>
       <section className="mt-4 rounded-2xl border border-line bg-surface px-5">
+        <Row title="Your level" hint="Sets how simple or natural Chirp's replies are in chat.">
+          <Segmented label="Level" value={settings.level} onChange={(v) => update({ level: v })}
+            options={[{ value: "beginner", label: "Beginner" }, { value: "intermediate", label: "Intermediate" }, { value: "advanced", label: "Advanced" }]} />
+        </Row>
         <Row title="AI voice speed" hint="Use slow while you are still catching individual sounds.">
           <Segmented label="Voice speed" value={settings.voice_speed} onChange={(v) => update({ voice_speed: v })}
             options={[{ value: 0.75, label: "0.75x Slow" }, { value: 1, label: "1.0x Normal" }]} />

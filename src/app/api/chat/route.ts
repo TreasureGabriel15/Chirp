@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { buildChatSystem, TOPICS } from "@/lib/prompts";
 import { runChat } from "@/lib/ai";
+import { dictionaryContext } from "@/lib/dictionary";
 import type { Msg } from "@/lib/types";
 
 export async function POST(req: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -13,6 +14,10 @@ export async function POST(req: Request) {
     conversationId?: string; history?: Msg[]; text?: string; topic?: string; seconds?: number; opening?: boolean;
   };
 
+  const { data: prof } = await supabase.from("users_profile").select("level").eq("id", user.id).maybeSingle();
+  const level = prof?.level ?? "beginner";
+
+  const dict = await dictionaryContext(supabase, opening ? "" : text);
   const topicLabel = TOPICS.find((t) => t.id === topic)?.label ?? TOPICS[0].label;
   const turn: Msg = opening
     ? { role: "user", content: `(Begin the conversation now. Scene: ${topicLabel}. Greet me in Igbo and ask one easy opening question.)` }
@@ -21,7 +26,7 @@ export async function POST(req: Request) {
   // TODO: CONNECT YOUR SMARTWATCH AI/VOICE ENDPOINT HERE (LLM). The wrapper lives in src/lib/ai.ts (AI_LLM_URL).
   let result;
   try {
-    result = await runChat(buildChatSystem(topic), [...history.slice(-12), turn], topic, opening);
+    result = await runChat(buildChatSystem(topic, level, dict), [...history.slice(-12), turn], topic, opening);
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "AI request failed" }, { status: 502 });
   }

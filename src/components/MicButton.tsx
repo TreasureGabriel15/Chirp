@@ -6,7 +6,7 @@ import { useSettings } from "./SettingsProvider";
 
 type Props = { onTranscript: (text: string, seconds: number, mock: boolean) => void; disabled?: boolean };
 
-export default function MicButton({ onTranscript, disabled }: Props) {
+function MicInner({ onTranscript, disabled }: Props) {
   const { settings } = useSettings();
   const { recording, level, start, stop } = useRecorder();
   const [busy, setBusy] = useState(false);
@@ -78,4 +78,9 @@ function Waveform({ level, active }: { level: number; active: boolean }) {
       ))}
     </div>
   );
+}
+
+export default function MicButton(props: Props) {
+  // Set NEXT_PUBLIC_VOICE_INPUT=on once an Igbo speech-to-text endpoint is connected.
+  return process.env.NEXT_PUBLIC_VOICE_INPUT === "on" ? <MicInner {...props} /> : null;
 }

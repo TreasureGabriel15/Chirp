@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { createClient } from "@/lib/supabase/client";
 import type { Settings } from "@/lib/types";
 
-const DEFAULTS: Settings = { voice_speed: 1, autoplay: true, show_translations: "tap", mic_mode: "push" };
+const DEFAULTS: Settings = { voice_speed: 1, autoplay: false, show_translations: "tap", mic_mode: "push", level: "beginner" };
 
 type Ctx = { settings: Settings; loaded: boolean; update: (patch: Partial<Settings>) => Promise<void> };
 const SettingsContext = createContext<Ctx>({ settings: DEFAULTS, loaded: false, update: async () => {} });
@@ -18,7 +18,7 @@ export default function SettingsProvider({ children }: { children: React.ReactNo
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return setLoaded(true);
-      const { data } = await supabase.from("users_profile").select("voice_speed,autoplay,show_translations,mic_mode").eq("id", user.id).maybeSingle();
+      const { data } = await supabase.from("users_profile").select("voice_speed,autoplay,show_translations,mic_mode,level").eq("id", user.id).maybeSingle();
       if (data) setSettings({ ...data, voice_speed: Number(data.voice_speed) === 0.75 ? 0.75 : 1 } as Settings);
       setLoaded(true);
     })();

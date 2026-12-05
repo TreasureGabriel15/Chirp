@@ -5,7 +5,7 @@ import { getOrCreateAudio } from "@/lib/audioCache";
 // Returns { audioUrl } (a cached file in Supabase Storage) or { audioUrl: null, mock: true }
 // when no TTS endpoint is configured, in which case the client falls back to browser speech.
 export async function POST(req: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

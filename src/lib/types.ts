@@ -1,8 +1,11 @@
+export type Level = "beginner" | "intermediate" | "advanced";
+
 export type Settings = {
   voice_speed: 0.75 | 1;
   autoplay: boolean;
   show_translations: "tap" | "always";
   mic_mode: "push" | "auto";
+  level: Level;
 };
 
 export type TrackedWord = { word: string; meaning: string };

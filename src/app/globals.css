@@ -42,7 +42,7 @@ body {
 
 /* Uli-inspired line pattern, used once: the login panel */
 .uli-bg {
-  background-color: rgb(var(--ink));
+  background-color: #1B243A;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23E0A21B' stroke-opacity='.35' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 60c0-22 18-40 40-40s40 18 40 40-18 40-40 40'/%3E%3Cpath d='M30 60c0-11 9-20 20-20s20 9 20 20-9 20-20 20'/%3E%3Ccircle cx='50' cy='60' r='3' fill='%23E0A21B' fill-opacity='.5'/%3E%3Cpath d='M100 10c8 4 14 10 18 18M100 110c8-4 14-10 18-18'/%3E%3C/svg%3E");
 }
 

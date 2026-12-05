@@ -107,7 +107,7 @@ export default function ChatPage() {
             </button>
           </form>
         </div>
-        <p className="mt-1.5 text-center text-[11px] text-muted">{settings.mic_mode === "push" ? "Hold the mic to talk" : "Tap the mic, speak, and it sends when you pause"}</p>
+        <p className="mt-1.5 text-center text-[11px] text-muted">{process.env.NEXT_PUBLIC_VOICE_INPUT !== "on" ? "Typed chat for now. Voice input is coming." : settings.mic_mode === "push" ? "Hold the mic to talk" : "Tap the mic, speak, and it sends when you pause"}</p>
       </footer>
     </div>
   );

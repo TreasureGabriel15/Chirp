@@ -6,18 +6,58 @@ import type { ChatReply, Msg, TranslateResult } from "./types";
 
 const auth = (): Record<string, string> => (process.env.AI_API_KEY ? { Authorization: `Bearer ${process.env.AI_API_KEY}` } : {});
 
-/** Contract: POST { system, messages, response_format:"json" } -> { text } */
+/** Anthropic requires the first message to be from the user and roles to alternate. */
+function normalizeMessages(messages: Msg[]): Msg[] {
+  const out: Msg[] = [];
+  for (const m of messages) {
+    if (!m.content?.trim()) continue;
+    if (out.length === 0 && m.role !== "user") continue;
+    const last = out[out.length - 1];
+    if (last && last.role === m.role) last.content += "\n" + m.content;
+    else out.push({ role: m.role, content: m.content });
+  }
+  return out;
+}
+
+/**
+ * Order of preference:
+ * 1. AI_LLM_URL (your own endpoint): POST { system, messages, response_format:"json" } -> { text }
+ * 2. ANTHROPIC_API_KEY (Claude API)
+ * 3. null -> built-in demo handlers
+ */
 async function callLLM(system: string, messages: Msg[]): Promise<string | null> {
   const url = process.env.AI_LLM_URL;
-  if (!url) return null;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...auth() },
-    body: JSON.stringify({ system, messages, response_format: "json" }),
-  });
-  if (!res.ok) throw new Error(`LLM endpoint returned ${res.status}`);
-  const data = await res.json();
-  return typeof data === "string" ? data : data.text ?? data.output ?? JSON.stringify(data);
+  if (url) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...auth() },
+      body: JSON.stringify({ system, messages, response_format: "json" }),
+    });
+    if (!res.ok) throw new Error(`LLM endpoint returned ${res.status}`);
+    const data = await res.json();
+    return typeof data === "string" ? data : data.text ?? data.output ?? JSON.stringify(data);
+  }
+
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (key) {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
+        max_tokens: 800,
+        system,
+        messages: normalizeMessages(messages),
+      }),
+    });
+    if (!res.ok) {
+      const hint = res.status === 401 ? "the API key was rejected" : res.status === 429 ? "rate limit or credit balance reached" : `status ${res.status}`;
+      throw new Error(`The AI service is unavailable (${hint}).`);
+    }
+    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
+    return (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+  }
+  return null;
 }
 
 function parseJSON<T>(raw: string): T {
@@ -37,7 +77,12 @@ export async function runChat(system: string, history: Msg[], topic: string, ope
   const raw = await callLLM(system, history);
   if (raw === null) return { reply: mockChat(topic, lastUser, opening), mock: true };
 
-  const p = parseJSON<Partial<ChatReply>>(raw);
+  let p: Partial<ChatReply>;
+  try {
+    p = parseJSON<Partial<ChatReply>>(raw);
+  } catch {
+    p = { igbo_reply: raw.trim(), english_translation: "", coach_hint: null, user_igbo_ratio: 0, tracked_vocabulary: [] };
+  }
   const reply: ChatReply = {
     igbo_reply: nfc(p.igbo_reply ?? ""),
     english_translation: p.english_translation ?? "",
@@ -147,7 +192,7 @@ function mockTranslate(text: string): TranslateResult {
 /** Contract: POST multipart "audio" -> { text } */
 export async function runSTT(audio: Blob): Promise<{ text: string; mock: boolean }> {
   const url = process.env.AI_STT_URL;
-  if (!url) return { text: "Ndewo, kedu ka ị mere?", mock: true };
+  if (!url) throw new Error("Voice input is not connected yet. Please type your message.");
   const form = new FormData();
   form.append("audio", audio, "speech.webm");
   const res = await fetch(url, { method: "POST", headers: auth(), body: form });

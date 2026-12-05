@@ -1,17 +1,31 @@
 # Chirp
 
-AI conversational learning for Central Igbo (Igbo Izugbe), Ọnwụ orthography.
+AI conversation partner for Central Igbo (Igbo Izugbe), with translate, dictionary and reference tools.
+To rename the app, edit `src/lib/brand.ts`.
 
-## Run it
+## 1. Run locally
 1. `npm install`
-2. Create a Supabase project, run `schema.sql` in the SQL editor.
-3. Auth > Providers: enable Email and Google. Add `http://localhost:3000/auth/callback` to the redirect URLs.
-4. `cp .env.example .env.local` and fill in the two Supabase values.
-5. `npm run dev` and open http://localhost:3000
+2. Supabase: SQL Editor -> run `schema.sql` (fresh project) or `migration-02-dictionary.sql` (existing project).
+3. Supabase: Authentication -> Sign In / Providers -> Email. Turn off "Confirm email" while testing.
+4. `cp .env.example .env.local` (or create the file) and fill in the Supabase URL and anon key, and `ANTHROPIC_API_KEY`.
+5. `npm run dev` -> http://localhost:3000
 
-With no `AI_*_URL` set, built-in demo handlers answer (small script, a few translations, browser voice).
+Without `ANTHROPIC_API_KEY` the chat and translate run on a small demo script.
 
-## Plug in your ECHO pipeline
-Set `AI_LLM_URL`, `AI_STT_URL`, `AI_TTS_URL` in `.env.local`. Contracts are documented in `.env.example`
-and implemented in `src/lib/ai.ts`. Each route has a `TODO: CONNECT YOUR SMARTWATCH AI/VOICE ENDPOINT HERE` marker.
-Generated Igbo audio is cached in the `tts-cache` Storage bucket by text hash.
+## 2. Dictionary (optional, after you check the licence)
+Download the dictionary JSON from the IgboAPI repository (`src/dictionaries/ig-en/ig-en_expanded.json`), read its LICENSE,
+put `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, then:
+`npm run import:dictionary -- path/to/ig-en_expanded.json`
+Until then the dictionary page says it hasn't been loaded and chat works without it.
+
+## 3. Put it online (Vercel)
+1. Push to GitHub (never commit `.env.local`; `.gitignore` already excludes it).
+2. vercel.com -> Add New -> Project -> import the repo.
+3. Environment Variables: add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ANTHROPIC_API_KEY`. Do NOT add the service role key.
+4. Deploy. Copy your live address (https://something.vercel.app).
+5. Supabase -> Authentication -> URL Configuration: set Site URL to the live address and add `https://YOUR-ADDRESS/auth/callback` to Redirect URLs.
+6. Google sign-in (optional): Google Cloud Console -> create OAuth client (Web) -> add Supabase's callback URL; paste the client ID and secret in Supabase -> Authentication -> Providers -> Google.
+
+## Voice
+Igbo speech-to-text and text-to-speech are not connected. The mic is hidden and playback uses the browser voice, which does not pronounce Igbo well.
+When you have endpoints, set `AI_STT_URL` / `AI_TTS_URL` (formats in `.env.example` comments and `src/lib/ai.ts`) and `NEXT_PUBLIC_VOICE_INPUT=on`.

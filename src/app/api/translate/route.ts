@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { TRANSLATE_SYSTEM } from "@/lib/prompts";
 import { runTranslate } from "@/lib/ai";
+import { dictionaryContext } from "@/lib/dictionary";
 import { getOrCreateAudio, hashText } from "@/lib/audioCache";
 
 export async function POST(req: Request) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   // TODO: CONNECT YOUR SMARTWATCH AI/VOICE ENDPOINT HERE (LLM). The wrapper lives in src/lib/ai.ts (AI_LLM_URL).
   let out;
   try {
-    out = await runTranslate(TRANSLATE_SYSTEM, input);
+    out = await runTranslate(TRANSLATE_SYSTEM + (await dictionaryContext(supabase, input)), input);
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Translation failed" }, { status: 502 });
   }
